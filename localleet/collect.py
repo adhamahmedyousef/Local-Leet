@@ -37,20 +37,46 @@ def save_page(database, number, data, *, commit=True):
         database.commit()
 
 
+def validate_page_size(client, number, data, *, total_pages=None, page_size=None):
+    for attempt in range(4):
+        pages = data["totalPages"]
+        size = data["userPerPage"]
+        if type(pages) is not int or pages < 1 or type(size) is not int or size < 1:
+            raise ValueError(f"Invalid pagination metadata on page {number}")
+        if total_pages is not None and pages != total_pages:
+            raise RuntimeError("Source totalPages changed during collection")
+        if page_size is not None and size != page_size:
+            raise RuntimeError("Source userPerPage changed during collection")
+        rows = len(data["rankingNodes"])
+        if rows > size:
+            raise ValueError(f"Invalid size on page {number}: {rows} > {size}")
+        if rows == size or (number == pages and rows > 0):
+            return data
+
+        reason = f"Empty advertised page {number}" if not rows else f"Short intermediate page {number}"
+        if attempt == 3:
+            raise RuntimeError(f"{reason}: received {rows} of {size} rows after 3 retries")
+        delay = 2 ** attempt
+        print(json.dumps({"event": "page_retry", "page": number, "rows": rows,
+                          "expectedRows": size, "attempt": attempt + 1,
+                          "waitSeconds": delay}), flush=True)
+        time.sleep(delay)
+        data = client.page(number)
+
+
 def collect(database_path, workers=3, interval=1.0, max_pages=None, batch_size=20):
-    database = open_database(database_path)
     client = Client(interval)
     started = time.monotonic()
-    first = client.page(1)
+    first = validate_page_size(client, 1, client.page(1))
+    total_pages = first["totalPages"]
+    page_size = first["userPerPage"]
+    database = open_database(database_path)
     previous = database.execute("SELECT payload FROM pages WHERE number=1").fetchone()
     if previous and json.loads(zlib.decompress(previous[0])) != first:
         database.close()
         raise RuntimeError("Page 1 changed since this collection began. Start a new database; "
                            "existing pages were preserved. Do not mix generations.")
     save_page(database, 1, first)
-    total_pages = first["totalPages"]
-    if not isinstance(total_pages, int) or total_pages < 1:
-        raise ValueError("Invalid totalPages")
     database.execute("INSERT OR IGNORE INTO metadata VALUES ('startedAt', ?)", (utcnow(),))
     database.execute("INSERT OR REPLACE INTO metadata VALUES ('sourceMetadata', ?)",
                      (json.dumps({k: v for k, v in first.items() if k != "rankingNodes"}),))
@@ -72,7 +98,10 @@ def collect(database_path, workers=3, interval=1.0, max_pages=None, batch_size=2
 
     def fetch_batch(batch):
         before = time.monotonic()
-        result = client.pages(batch)
+        result = {
+            number: validate_page_size(client, number, data, total_pages=total_pages, page_size=page_size)
+            for number, data in client.pages(batch).items()
+        }
         return result, time.monotonic() - before
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -96,10 +125,6 @@ def collect(database_path, workers=3, interval=1.0, max_pages=None, batch_size=2
                     before = time.monotonic()
                     with database:
                         for number, data in results.items():
-                            if data["totalPages"] != total_pages:
-                                raise RuntimeError("Source totalPages changed during collection")
-                            if not data["rankingNodes"]:
-                                raise RuntimeError(f"Empty advertised page {number}")
                             save_page(database, number, data, commit=False)
                     completed += len(results)
                     write_seconds += time.monotonic() - before
