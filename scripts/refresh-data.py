@@ -58,7 +58,7 @@ def main():
             raise ValueError('Unexpected source coverage drop; manual review is required')
         verify(database, data, live=True)
         # Reuse an immutable version if the ranked data itself did not change.
-        if previous and meta['contentSha256'] == previous.get('sourceContentSha256'):
+        if previous and previous.get('countryTables') and meta['contentSha256'] == previous.get('sourceContentSha256'):
             from localleet.publish import finalize
             pointer = finalize(site, previous)
         else:

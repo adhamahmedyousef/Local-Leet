@@ -12,6 +12,8 @@ import urllib.error
 import urllib.request
 import zipfile
 
+from .leaders import country_tables
+
 DATA_ROOT = 'https://adhamahmedyousef.github.io/Local-Leet/'
 def refreshed_today(meta, today=None):
     """Skip backup triggers only after a successful collection on this UTC date."""
@@ -58,6 +60,10 @@ def check_meta(meta):
         raise ValueError('Country coverage mismatch')
     if sum(x['entries'] for x in meta['shards'].values()) != meta['indexedUsers']:
         raise ValueError('Profile coverage mismatch')
+    for country, desc in meta.get('countryTables', {}).items():
+        if (country not in meta['countries'] or len(country) != 2 or not country.isascii()
+                or not country.isalpha() or not 0 < desc['bytes'] <= 16_000_000):
+            raise ValueError('Invalid country table')
     for shard, descriptor in meta['shards'].items():
         if len(shard) != 2 or any(c not in '0123456789abcdef' for c in shard):
             raise ValueError('Invalid shard key')
@@ -86,14 +92,17 @@ def keep_previous(site):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / 'metadata.json').write_bytes(raw)
 
+    files = dict(meta['shards'])
+    files.update({f'country-{code}': desc for code, desc in meta.get('countryTables', {}).items()})
+
     def copy(shard):
-        descriptor = meta['shards'][shard]
+        descriptor = files[shard]
         payload = download(base + shard + '.json.gz', descriptor['bytes'])
         if len(payload) != descriptor['bytes'] or digest(payload) != descriptor['sha256']:
             raise ValueError('Previous shard integrity failure')
         (folder / f'{shard}.json.gz').write_bytes(payload)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(copy, meta['shards']))
+        list(pool.map(copy, files))
     return meta
 
 
@@ -101,6 +110,8 @@ def finalize(site, meta):
     check_meta(meta)
     folder = Path(site) / 'snapshots' / meta['snapshotId']
     raw = encode(meta)
+    if len(raw) > 200_000:
+        raise ValueError("Snapshot metadata exceeds client limit")
     (folder / 'metadata.json').write_bytes(raw)
     pointer = {'schemaVersion': 1, 'snapshotId': meta['snapshotId'],
                'metadataBytes': len(raw), 'metadataSha256': digest(raw)}
@@ -128,6 +139,7 @@ def from_package(package, snapshot_id, site):
             if len(raw) != descriptor['bytes'] or digest(raw) != descriptor['sha256']:
                 raise ValueError('Bootstrap package data integrity failure')
             (folder / f'{shard}.json.gz').write_bytes(raw)
+        meta['leaders'], meta['countryTables'] = country_tables(folder, meta['shards'])
     return finalize(site, meta)
 
 
@@ -159,5 +171,6 @@ def from_snapshot(root, site):
             'sourceRows': manifest['sourceRows'], 'indexedUsers': entries,
             'unknownCountryRows': manifest['unknownCountryUsers'],
             'countries': manifest['countries'], 'shards': descriptors}
+    meta['leaders'], meta['countryTables'] = country_tables(folder, descriptors)
     meta['sourceContentSha256'] = manifest['contentSha256']
     return finalize(site, meta)
