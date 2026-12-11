@@ -10,6 +10,8 @@ When you open Local Ranking, the extension asks LeetCode for your signed-in user
 
 When you open a country leaderboard, the extension requests public avatar information from LeetCode for the contestants shown. The request uses public usernames or global ranking page numbers and omits cookies. Your browser loads available images from the image hosts returned by LeetCode without sending a referrer.
 
+Streak standings use available all-time max streaks for indexed contestants. Looking up a username selects a ranking shard locally. GitHub Pages serves the requested shard and standings page. When displaying avatars, the extension requests the displayed contestants’ public profile images from LeetCode.
+
 Ranking records are derived from public LeetCode contest rankings and declared profile countries. They may be incomplete or out of date. The dataset is refreshed on a daily schedule when collection and validation succeed.
 
 Permissions: storage stores update state; alarms schedules update checks; access to LeetCode pages enables the profile display; access to GitHub Pages retrieves ranking data.
@@ -17,6 +19,6 @@ Permissions: storage stores update state; alarms schedules update checks; access
 Built by VoidHub: https://voidhub.co
 Contact: use the verified publisher contact email shown on the Chrome Web Store listing.
 
-Last updated: 8 December 2026.
+Last updated: 11 December 2026.
 
 VoidHub uses information accessed by this extension only to provide its stated ranking feature, in accordance with the Chrome Web Store User Data Policy, including its Limited Use requirements. It does not sell this information, use it for advertising, or transfer it for creditworthiness or lending decisions.

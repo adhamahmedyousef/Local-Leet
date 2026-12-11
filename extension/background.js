@@ -1,3 +1,4 @@
+import {registerStreakData} from './streak-service.js';
 import { RankStore } from './rank-store.js';
 import { UpdateManager } from './update-manager.js';
 
@@ -34,3 +35,5 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 void start().catch(() => {});
+
+registerStreakData(updates);
