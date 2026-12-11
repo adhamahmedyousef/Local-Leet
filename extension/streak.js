@@ -13,7 +13,7 @@
   async function remote(key,id) {
     const reply=await chrome.runtime.sendMessage({type:'LOCAL_LEET_STREAK',key,version:id});
     if(!reply?.ok) throw Error('Streak update unavailable');
-    return reply.data;
+    return reply.result;
   }
   async function load(key) {
     if(!dataset.has(key)) {

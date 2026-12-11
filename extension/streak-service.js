@@ -1,6 +1,6 @@
 import {HASH, readBounded, sha256} from './data-validation.js';
 
-export function registerStreakData(updates) {
+export function createStreakReader(updates) {
   let indexId, indexPromise;
   async function read(snapshot, key, descriptor) {
     if (!descriptor || !HASH.test(descriptor.sha256) || !Number.isSafeInteger(descriptor.bytes)
@@ -31,10 +31,5 @@ export function registerStreakData(updates) {
     if(!Object.hasOwn(index.files,message.key) && message.key.startsWith('find-')) return {};
     return read(snapshot,message.key,index.files[message.key]);
   }
-  chrome.runtime.onMessage.addListener((message,sender,reply)=>{
-    if(message?.type!=='LOCAL_LEET_STREAK' || sender.id!==chrome.runtime.id ||
-       !/^https:\/\/(www\.)?leetcode\.(com|cn)\//.test(sender.url||'')) return;
-    handle(message).then(data=>reply({ok:true,data}),()=>reply({ok:false}));
-    return true;
-  });
+  return handle;
 }
