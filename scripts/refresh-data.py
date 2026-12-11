@@ -71,12 +71,7 @@ def main():
         pointer = from_package(package, config['snapshotId'], site)
     else:
         data, meta = collect_verified(previous)
-        # Reuse an immutable version if the ranked data itself did not change.
-        if previous and previous.get('countryTables') and meta['contentSha256'] == previous.get('sourceContentSha256'):
-            from localleet.publish import finalize
-            pointer = finalize(site, previous)
-        else:
-            pointer = from_snapshot(data, site)
+        pointer = from_snapshot(data, site)
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
             output.write('publish=true\n')

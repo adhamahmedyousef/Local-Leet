@@ -99,6 +99,11 @@ def validate_and_index(pages, emit):
                 "rating": str(node["currentRating"]),
                 "localRank": local_position, "localRatingRank": local_rating_rank,
             }
+            calendar = user.get('userCalendar')
+            days = calendar.get('allTimeMaxStreak') if calendar else None
+            if days is not None and (type(days) is not int or days < 0):
+                raise ValueError('Invalid all-time streak')
+            record['streak'] = days
             digest.update((encode(record) + "\n").encode())
             if canonical:
                 lookup_users += 1
