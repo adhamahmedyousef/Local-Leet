@@ -1,3 +1,4 @@
+import {createStreakReader} from './streak-service.js';
 import { RankStore } from './rank-store.js';
 import { UpdateManager } from './update-manager.js';
 
@@ -16,12 +17,15 @@ chrome.alarms.onAlarm.addListener(alarm => {
   if (alarm.name === 'local-leet-check') void updates.check().catch(() => {});
 });
 
+const readStreak = createStreakReader(updates);
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return;
   const page = /^https:\/\/(www\.)?leetcode\.(com|cn)\//.test(sender.url || '');
   const popup = sender.url === chrome.runtime.getURL('popup.html');
   let operation;
-  if (message?.type === 'LOCAL_LEET_LOOKUP' && page) {
+  if (message?.type === 'LOCAL_LEET_STREAK' && page) {
+    operation = readStreak(message);
+  } else if (message?.type === 'LOCAL_LEET_LOOKUP' && page) {
     operation = store.lookup(message.username, message.region);
     void updates.check().catch(() => {});
   } else if (message?.type === 'LOCAL_LEET_STATUS' && popup) {
@@ -34,3 +38,4 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true;
 });
 void start().catch(() => {});
+

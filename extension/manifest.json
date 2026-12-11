@@ -10,8 +10,8 @@
   "background": { "service_worker": "background.js", "type": "module" },
   "content_scripts": [{
     "matches": ["https://leetcode.com/*", "https://www.leetcode.com/*", "https://leetcode.cn/*", "https://www.leetcode.cn/*"],
-    "js": ["profile-core.js", "content.js"],
-    "css": ["content.css"],
+    "js": ["profile-core.js", "content.js", "streak.js"],
+    "css": ["content.css", "streak.css"],
     "run_at": "document_idle"
   }],
   "action": { "default_title": "Local-Leet++", "default_popup": "popup.html" },

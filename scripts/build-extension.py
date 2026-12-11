@@ -77,7 +77,7 @@ def main():
     destination = ROOT / 'dist' / f"local-leet-{json.loads((ROOT/'extension/manifest.json').read_text())['version']}"
     destination.mkdir(parents=True, exist_ok=True)
     # Copy only known extension sources; never raw pages, tokens, node_modules, or Git internals.
-    source_names = ['manifest.json', 'background.js', 'rank-store.js', 'data-validation.js', 'update-manager.js', 'profile-core.js',
+    source_names = ['manifest.json', 'background.js', 'rank-store.js', 'data-validation.js', 'update-manager.js', 'profile-core.js', 'streak.js', 'streak.css', 'streak-service.js',
                     'content.js', 'content.css', 'popup.html', 'popup.css', 'popup.js']
     for name in source_names:
         shutil.copy2(ROOT / 'extension' / name, destination / name)
