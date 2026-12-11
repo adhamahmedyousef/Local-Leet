@@ -67,7 +67,9 @@
   async function openBoard(mode,user,entry,opener) {
     close();
     const modal=el('dialog',null,'ll-streak-dialog');dialog=modal;
-    const heading=el('h2',mode==='local'?'Egypt streak ranking':'Global streak ranking');
+    const country = mode.startsWith('local-') ? mode.slice(6) : 'EG';
+    const title = mode==='global' ? 'Global' : new Intl.DisplayNames(['en'],{type:'region'}).of(country);
+    const heading=el('h2',title+' streak ranking');
     const closeBtn=el('button','×','ll-x');closeBtn.setAttribute('aria-label','Close rankings');closeBtn.onclick=()=>modal.close();
     const header=el('header');header.append(heading,closeBtn);
     const form=el('form'),input=el('input'),search=el('button','Search');
@@ -165,7 +167,8 @@
     const record=(await find(user.username).catch(()=>({})))[user.region];
     if(token!==requestId||!anchor?.isConnected||!record)return;
     host=el('span',null,'ll-streak-inline');
-    for(const [mode,label] of [['local','Local'],['global','Global']]){
+    const local = Object.keys(record).find(key => /^local(?:-[A-Z]{2})?$/.test(key));
+    for(const [mode,label] of [[local,'Local'],['global','Global']]){
       if(!record[mode])continue;
       const btn=el('button',label+' ');btn.append(el('strong','#'+fmt(record[mode][1])));btn.setAttribute('aria-haspopup','dialog');
       btn.onclick=()=>openBoard(mode,user,record[mode],btn);host.append(btn);

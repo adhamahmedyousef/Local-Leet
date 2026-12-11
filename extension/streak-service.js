@@ -27,7 +27,7 @@ export function createStreakReader(updates) {
     try {index=await pending;} catch(error){if(indexPromise===pending) indexPromise=null;throw error;}
     if(index.collectedAt!==snapshot.meta.collectedAt || index.block!==5000) throw Error('Snapshot mismatch');
     if(message.key==='counts') return {...index.counts,block:index.block,collectedAt:index.collectedAt};
-    if(!/^(local|global|find)-[0-9]{1,5}$/.test(message.key)) throw Error('Invalid key');
+    if(!/^(local(?:-[A-Z]{2})?|global|find)-[0-9]{1,5}$/.test(message.key)) throw Error('Invalid key');
     if(!Object.hasOwn(index.files,message.key) && message.key.startsWith('find-')) return {};
     return read(snapshot,message.key,index.files[message.key]);
   }

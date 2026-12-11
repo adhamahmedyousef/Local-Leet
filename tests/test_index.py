@@ -38,6 +38,26 @@ class IndexTests(unittest.TestCase):
                          [1, 2, 2, 4])
         self.assertEqual(summary["countries"], {"EG": 4, "US": 1})
 
+    def test_null_user_preserves_global_position_through_verification(self):
+        from localleet.verify import verify
+        nodes = [dict(node(1), user=None), node(2, country="IN")]
+        nodes[1]["user"]["userCalendar"] = {"allTimeMaxStreak": 0}
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "raw.sqlite3"
+            connection = open_database(database)
+            save_page(connection, 1, page(nodes))
+            connection.execute("INSERT INTO metadata VALUES ('status', 'collected')")
+            connection.commit()
+            connection.close()
+            root = Path(directory) / "data"
+            with redirect_stdout(io.StringIO()):
+                manifest = build(database, root)
+                verify(database, root)
+            self.assertEqual(manifest["sourceRows"], 2)
+            self.assertEqual(manifest["unnamedAccountRows"], 1)
+            self.assertEqual(manifest["countries"], {"IN": 1})
+            self.assertEqual(manifest["indexedUsers"], 1)
+
     def test_missing_country_is_not_inferred_from_region(self):
         entries, summary = self.index([node(1, "", region="CN")])
         self.assertIsNone(entries["CN:user1"]["country"])

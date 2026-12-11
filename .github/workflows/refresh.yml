@@ -52,6 +52,7 @@ jobs:
     timeout-minutes: 180
     outputs:
       publish: ${{ steps.data.outputs.publish }}
+      snapshot: ${{ steps.data.outputs.snapshot }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -91,3 +92,18 @@ jobs:
       - name: Deploy verified data
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  verify-published:
+    needs: [collect, deploy]
+    if: needs.collect.outputs.snapshot != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify public country and global streak ranks
+        env:
+          SNAPSHOT: ${{ needs.collect.outputs.snapshot }}
+          CHECK_PROFILE: ${{ github.event_name == 'workflow_dispatch' && 'Adham0X1Star' || '' }}
+        run: python3 scripts/verify-published-streaks.py "$SNAPSHOT" --username "$CHECK_PROFILE"

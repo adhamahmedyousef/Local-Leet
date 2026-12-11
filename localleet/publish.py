@@ -13,8 +13,7 @@ import urllib.request
 import zipfile
 
 from .leaders import country_tables
-from .streaks import KEY, public_egypt_days, write_streaks
-from .source import Client
+from .streaks import KEY, write_streaks
 
 DATA_ROOT = 'https://adhamahmedyousef.github.io/Local-Leet/'
 def refreshed_today(meta, today=None):
@@ -190,9 +189,6 @@ def from_snapshot(root, site):
     meta['leaders'], meta['countryTables'] = country_tables(folder, descriptors)
     if not streaks:
         raise ValueError('No streak data collected')
-    public = public_egypt_days(Client(), [n for r, n, _, c in streaks if r == 'US' and c == 'EG'])
-    streaks = [(r, n, public.get(n, days) if c == 'EG' and r == 'US' else days, c)
-               for r, n, days, c in streaks if c != 'EG' or r != 'US' or n in public]
     meta['streakIndex'] = write_streaks(folder, streaks, meta['collectedAt'])
     meta['sourceContentSha256'] = manifest['contentSha256']
     return finalize(site, meta)

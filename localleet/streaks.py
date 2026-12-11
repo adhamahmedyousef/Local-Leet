@@ -1,4 +1,4 @@
-"""Build immutable global and Egypt streak tables alongside one contest snapshot."""
+"""Build immutable global and country streak tables alongside one contest snapshot."""
 from collections import defaultdict
 import gzip
 import hashlib
@@ -6,7 +6,7 @@ import json
 import re
 
 BLOCK = 5000
-KEY = re.compile(r"(?:find|local|global)-[0-9]{1,5}$")
+KEY = re.compile(r"(?:find|local(?:-[A-Z]{2})?|global)-[0-9]{1,5}$")
 
 
 def pack(folder, name, value):
@@ -16,31 +16,18 @@ def pack(folder, name, value):
     return {'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
 
 
-def public_egypt_days(client, names):
-    values = {}
-    for start in range(0, len(names), 20):
-        batch = names[start:start + 20]
-        fields = [f'u{i}:matchedUser(username:{json.dumps(name)})'
-                  '{username userCalendar{allTimeMaxStreak}}' for i, name in enumerate(batch)]
-        data = client.request('{' + ' '.join(fields) + '}', profile_calendars=True)['data']
-        for i, name in enumerate(batch):
-            user = data[f'u{i}']
-            if user and user['username'].lower() == name.lower() and user.get('userCalendar'):
-                days = user['userCalendar']['allTimeMaxStreak']
-                if days is not None:
-                    if type(days) is not int or days < 0:
-                        raise ValueError('Invalid profile streak')
-                    values[name] = days
-    return values
-
-
 def write_streaks(folder, records, collected_at):
     files = {}
     lookups = defaultdict(dict)
     counts = {}
-    for scope in ('global', 'local'):
-        ranked = sorted(((-days, region, name) for region, name, days, country in records
-                         if scope == 'global' or country == 'EG'))
+    groups = {'global': []}
+    for region, name, days, country in records:
+        row = (-days, region, name)
+        groups['global'].append(row)
+        if country:
+            groups.setdefault('local-' + country, []).append(row)
+    for scope, ranked in groups.items():
+        ranked.sort()
         counts[scope] = len(ranked)
         previous = None
         block = []

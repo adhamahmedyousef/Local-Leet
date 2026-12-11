@@ -64,8 +64,8 @@ def validate_and_index(pages, emit):
                 raise ValueError(f"Invalid rating order at rank {rank}")
             previous_rank, previous_rating = rank, rating
             region = node["dataRegion"]
-            user = node["user"]
-            profile = user["profile"]
+            user = node["user"] or {}
+            profile = user.get("profile") or {}
             username = user.get("username") or ""
             available = bool(username) and username != "deleted_user"
             canonical = identity(region, username) if available else None
@@ -93,7 +93,7 @@ def validate_and_index(pages, emit):
             else:
                 unknown += 1
             record = {
-                "username": user["username"], "region": region,
+                "username": user.get("username"), "region": region,
                 "userSlug": profile.get("userSlug") or None,
                 "country": country, "globalRank": rank,
                 "rating": str(node["currentRating"]),

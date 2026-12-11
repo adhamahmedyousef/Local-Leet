@@ -60,12 +60,12 @@ def verify(database_path, root, live=False):
     for number, blob in database.execute("SELECT number,payload FROM pages ORDER BY number"):
         for node in json.loads(zlib.decompress(blob))["rankingNodes"]:
             rows += 1
-            country = node["user"]["profile"].get("countryCode")
+            country = ((node["user"] or {}).get("profile") or {}).get("countryCode")
             if country:
                 country_positions[country].append(node["currentGlobalRanking"])
                 country_ratings[country].append(-Decimal(str(node["currentRating"])))
-            if ((rows % 10007 == 1 or node["user"]["username"] == "Adham0X1Star")
-                    and node["user"].get("username") not in (None, "", "deleted_user")):
+            if ((rows % 10007 == 1 or (node["user"] or {}).get("username") == "Adham0X1Star")
+                    and (node["user"] or {}).get("username") not in (None, "", "deleted_user")):
                 samples.append(node)
     if rows != manifest["sourceRows"]:
         raise ValueError("Source row count mismatch")
@@ -80,7 +80,7 @@ def verify(database_path, root, live=False):
         if shard not in cache:
             cache[shard] = json.loads((folder / f"{shard}.json").read_text(encoding="utf-8"))
         record = cache[shard][key]
-        country = node["user"]["profile"].get("countryCode")
+        country = ((node["user"] or {}).get("profile") or {}).get("countryCode")
         expected = None if not country else bisect_left(
             country_positions[country], node["currentGlobalRanking"]) + 1
         expected_rating_rank = None if not country else bisect_left(
@@ -103,7 +103,8 @@ def verify(database_path, root, live=False):
             # Streaks can increase while the contest standings stay fixed.
             for page in (old, fetched[number]):
                 for node in page['rankingNodes']:
-                    node['user'].pop('userCalendar', None)
+                    if node['user'] is not None:
+                        node['user'].pop('userCalendar', None)
             if fetched[number] != old:
                 raise SnapshotDrift(f"Source sentinel changed: page {number}; snapshot is stale")
             sentinels.append({"page": number, "matches": True})

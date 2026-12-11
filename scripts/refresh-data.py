@@ -75,6 +75,8 @@ def main():
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
             output.write('publish=true\n')
+            if not args.bootstrap:
+                output.write("snapshot=" + pointer['snapshotId'] + '\n')
     print(json.dumps({'publishedCandidate': pointer, 'site': str(site)}, indent=2))
 
 

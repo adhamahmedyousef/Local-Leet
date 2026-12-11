@@ -14,6 +14,7 @@ class StreakTablesTest(unittest.TestCase):
             write_streaks(folder, rows, '2026-12-11T00:00:00Z')
             def read(key):
                 return json.loads(gzip.decompress((folder / ('streak-' + key + '.json.gz')).read_bytes()))
-            self.assertEqual(read('index')['counts'], {'global':4,'local':3})
-            self.assertEqual([r[0] for r in read('local-0')], [1,1,3])
+            self.assertEqual(read('index')['counts'], {'global':4,'local-EG':3,'local-IN':1})
+            self.assertEqual(read('local-IN-0'), [[1,'US','D',8]])
+            self.assertEqual([r[0] for r in read('local-EG-0')], [1,1,3])
             self.assertEqual([r[0] for r in read('global-0')], [1,2,2,4])

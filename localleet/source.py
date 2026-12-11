@@ -11,7 +11,8 @@ ENDPOINT = "https://leetcode.com/graphql/"
 SELECTION = """totalUsers userPerPage totalPages
   rankingNodes {
     currentGlobalRanking currentRating dataRegion
-    user { username profile { countryCode countryName userSlug } userCalendar { allTimeMaxStreak } }
+    user { username profile { countryCode countryName userSlug } }
+    calendarUser: user { userCalendar { allTimeMaxStreak } }
   }"""
 
 
@@ -46,6 +47,10 @@ class Client:
             data = (payload.get("data") or {}).get(f"p{number}")
             if not isinstance(data, dict) or not isinstance(data.get("rankingNodes"), list):
                 raise SourceError(f"Invalid ranking page {number}")
+            for node in data['rankingNodes']:
+                calendar_user = node.pop('calendarUser', None)
+                if node.get('user') is not None and calendar_user:
+                    node['user']['userCalendar'] = calendar_user.get('userCalendar')
             result[number] = data
         return result
 
@@ -107,7 +112,7 @@ class Client:
                     errors = payload.get('errors') or []
                     # A private calendar can be null while the contest row is usable.
                     if any(not (e.get('message') == 'no permission to check the calendar.'
-                                and ((e.get('path') or [])[-2:] == ['user', 'userCalendar']
+                                and ((e.get('path') or [])[-2:] == ['calendarUser', 'userCalendar']
                                      or (profile_calendars and (e.get('path') or [])[-1:] == ['userCalendar'])))
                            for e in errors):
                         raise SourceError(f"GraphQL: {json.dumps(payload['errors'])}")
