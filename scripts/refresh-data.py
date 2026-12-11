@@ -5,14 +5,35 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from localleet.collect import collect
 from localleet.build import build
-from localleet.verify import verify
+from localleet.verify import SnapshotDrift, verify
 from localleet.publish import (refreshed_today, DATA_ROOT, download, digest, keep_previous,
                               from_package, from_snapshot)
+
+
+def collect_verified(previous):
+    run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    for attempt in (1, 2):
+        database = ROOT / f'data/raw/{run_id}-{attempt}.sqlite3'
+        data = ROOT / f'data/refresh-{run_id}-{attempt}'
+        collect(database, workers=2, interval=1.0, batch_size=20)
+        meta = build(database, data)
+        if previous and meta['sourceRows'] < previous['sourceRows'] * .8:
+            raise ValueError('Unexpected source coverage drop; manual review is required')
+        try:
+            verify(database, data, live=True)
+        except SnapshotDrift as error:
+            if attempt == 2:
+                raise
+            print(f'{error}. Waiting 90 seconds before a fresh collection.', flush=True)
+            time.sleep(90)
+            continue
+        return data, meta
 
 
 def main():
@@ -49,14 +70,7 @@ def main():
         package.write_bytes(raw)
         pointer = from_package(package, config['snapshotId'], site)
     else:
-        run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-        database = ROOT / f'data/raw/{run_id}.sqlite3'
-        data = ROOT / f'data/refresh-{run_id}'
-        collect(database, workers=2, interval=1.0, batch_size=20)
-        meta = build(database, data)
-        if previous and meta['sourceRows'] < previous['sourceRows'] * .8:
-            raise ValueError('Unexpected source coverage drop; manual review is required')
-        verify(database, data, live=True)
+        data, meta = collect_verified(previous)
         # Reuse an immutable version if the ranked data itself did not change.
         if previous and previous.get('countryTables') and meta['contentSha256'] == previous.get('sourceContentSha256'):
             from localleet.publish import finalize

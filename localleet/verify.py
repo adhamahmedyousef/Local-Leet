@@ -16,6 +16,10 @@ from .collect import utcnow
 from .source import Client
 
 
+class SnapshotDrift(ValueError):
+    """A live source check disagrees with the collected snapshot."""
+
+
 def check_profile_freshness(client, node):
     username = node['user']['username']
     query = ('query { userContestRanking(username: ' + json.dumps(username)
@@ -23,7 +27,7 @@ def check_profile_freshness(client, node):
     profile = (client.request(query).get('data') or {}).get('userContestRanking')
     if (not profile or profile.get('globalRanking') != node['currentGlobalRanking']
             or abs(Decimal(str(profile.get('rating'))) - Decimal(str(node['currentRating']))) > Decimal('0.000001')):
-        raise ValueError(f'Profile and ranking snapshot disagree for {username}; refusing stale publication')
+        raise SnapshotDrift(f'Profile and ranking snapshot disagree for {username}; refusing stale publication')
     return {'username': username, 'matches': True}
 
 
@@ -97,7 +101,7 @@ def verify(database_path, root, live=False):
             old = database.execute("SELECT payload FROM pages WHERE number=?", (number,)).fetchone()
             old = json.loads(zlib.decompress(old[0]))
             if fetched[number] != old:
-                raise ValueError(f"Source sentinel changed: page {number}; snapshot is stale")
+                raise SnapshotDrift(f"Source sentinel changed: page {number}; snapshot is stale")
             sentinels.append({"page": number, "matches": True})
         candidates = [n for n in samples if n['dataRegion'] == 'US']
         chosen = candidates[:1] + candidates[len(candidates)//2:len(candidates)//2+1]
