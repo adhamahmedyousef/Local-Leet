@@ -100,6 +100,10 @@ def verify(database_path, root, live=False):
         for number in numbers:
             old = database.execute("SELECT payload FROM pages WHERE number=?", (number,)).fetchone()
             old = json.loads(zlib.decompress(old[0]))
+            # Streaks can increase while the contest standings stay fixed.
+            for page in (old, fetched[number]):
+                for node in page['rankingNodes']:
+                    node['user'].pop('userCalendar', None)
             if fetched[number] != old:
                 raise SnapshotDrift(f"Source sentinel changed: page {number}; snapshot is stale")
             sentinels.append({"page": number, "matches": True})

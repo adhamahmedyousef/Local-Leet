@@ -13,6 +13,8 @@ import urllib.request
 import zipfile
 
 from .leaders import country_tables
+from .streaks import KEY, public_egypt_days, write_streaks
+from .source import Client
 
 DATA_ROOT = 'https://adhamahmedyousef.github.io/Local-Leet/'
 def refreshed_today(meta, today=None):
@@ -101,6 +103,15 @@ def keep_previous(site):
         if len(payload) != descriptor['bytes'] or digest(payload) != descriptor['sha256']:
             raise ValueError('Previous shard integrity failure')
         (folder / f'{shard}.json.gz').write_bytes(payload)
+    if 'streakIndex' in meta:
+        files['streak-index'] = meta['streakIndex']
+        copy('streak-index')
+        index = json.loads(gzip.decompress((folder / 'streak-index.json.gz').read_bytes()))
+        del files['streak-index']
+        for key, desc in index['files'].items():
+            if not KEY.fullmatch(key) or not 0 < desc['bytes'] <= 2_000_000:
+                raise ValueError('Invalid previous streak descriptor')
+            files['streak-' + key] = desc
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(copy, files))
     return meta
@@ -157,12 +168,17 @@ def from_snapshot(root, site):
     folder.mkdir(parents=True, exist_ok=True)
     descriptors = {}
     entries = 0
+    streaks = []
     for shard, expected in manifest['shards'].items():
         raw = (manifest_path.parent / f'{shard}.json').read_bytes()
         if digest(raw) != expected['sha256']:
             raise ValueError('Source shard integrity failure')
+        records = json.loads(raw)
+        for key, record in records.items():
+            if key.startswith(('US:', 'CN-SLUG:')) and record.get('streak') is not None:
+                streaks.append((record['region'], key.split(':', 1)[1], record['streak'], record['country']))
         compact = {key: [r['globalRank'], r['localRank'], r['country'], r['rating']]
-                   for key, r in json.loads(raw).items() if key.startswith(('US:', 'CN-SLUG:'))}
+                   for key, r in records.items() if key.startswith(('US:', 'CN-SLUG:'))}
         compressed = gzip.compress(encode(compact), compresslevel=9, mtime=0)
         (folder / f'{shard}.json.gz').write_bytes(compressed)
         descriptors[shard] = {'bytes': len(compressed), 'sha256': digest(compressed), 'entries': len(compact)}
@@ -172,5 +188,11 @@ def from_snapshot(root, site):
             'unknownCountryRows': manifest['unknownCountryUsers'],
             'countries': manifest['countries'], 'shards': descriptors}
     meta['leaders'], meta['countryTables'] = country_tables(folder, descriptors)
+    if not streaks:
+        raise ValueError('No streak data collected')
+    public = public_egypt_days(Client(), [n for r, n, _, c in streaks if r == 'US' and c == 'EG'])
+    streaks = [(r, n, public.get(n, days) if c == 'EG' and r == 'US' else days, c)
+               for r, n, days, c in streaks if c != 'EG' or r != 'US' or n in public]
+    meta['streakIndex'] = write_streaks(folder, streaks, meta['collectedAt'])
     meta['sourceContentSha256'] = manifest['contentSha256']
     return finalize(site, meta)

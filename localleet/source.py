@@ -11,7 +11,7 @@ ENDPOINT = "https://leetcode.com/graphql/"
 SELECTION = """totalUsers userPerPage totalPages
   rankingNodes {
     currentGlobalRanking currentRating dataRegion
-    user { username profile { countryCode countryName userSlug } }
+    user { username profile { countryCode countryName userSlug } userCalendar { allTimeMaxStreak } }
   }"""
 
 
@@ -77,7 +77,7 @@ class Client:
                           'reason': reason, 'waitSeconds': delay,
                           'requestIntervalSeconds': self.interval}), flush=True)
 
-    def request(self, document):
+    def request(self, document, *, profile_calendars=False):
         body = json.dumps({'query': document})
         for attempt in range(6):
             self._pace()
@@ -104,7 +104,12 @@ class Client:
                         raise SourceError('Non-JSON response') from error
                     if not isinstance(payload, dict):
                         raise SourceError('Invalid JSON response')
-                    if payload.get('errors'):
+                    errors = payload.get('errors') or []
+                    # A private calendar can be null while the contest row is usable.
+                    if any(not (e.get('message') == 'no permission to check the calendar.'
+                                and ((e.get('path') or [])[-2:] == ['user', 'userCalendar']
+                                     or (profile_calendars and (e.get('path') or [])[-1:] == ['userCalendar'])))
+                           for e in errors):
                         raise SourceError(f"GraphQL: {json.dumps(payload['errors'])}")
                     return payload
                 if response.status in (401, 403):
