@@ -36,6 +36,8 @@ with zipfile.ZipFile(archive) as package:
     names = package.namelist()
     assert len(names) == len(set(names))
     assert 'manifest.json' in names
+    for notice in ('LICENSE', 'NOTICE', 'TRADEMARKS.md'):
+        assert package.read(notice) == (ROOT / notice).read_bytes(), f'Stale legal file: {notice}'
     assert not any(name.startswith(('/', '\\')) or '..' in Path(name).parts for name in names)
     for name in names:
         assert package.read(name) == (folder / name).read_bytes(), f'Stale ZIP entry: {name}'

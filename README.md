@@ -4,7 +4,9 @@ See where you rank in your country on LeetCode, then compare your longest streak
 
 **[Add to Chrome](https://chromewebstore.google.com/detail/mcdcamcciennnopnoelppbipmbolkame)** · [Community impact](#community-impact) · [How it works](#how-it-works) · [Privacy](PRIVACY.md)
 
-Built by [VoidHub](https://voidhub.co). Independent of LeetCode.
+Created and maintained by [Adham Ahmed Yousef](https://github.com/adhamahmedyousef) · Built by [VoidHub](https://voidhub.co) · [AGPL-3.0-only](LICENSE)
+
+Independent of LeetCode.
 
 ## Country contest rankings
 
@@ -83,4 +85,10 @@ python scripts/verify-extension.py
 
 ## License and contributions
 
-Local-Leet++ is source-available under the [VoidHub Source-Available License](LICENSE). Reuse and redistribution require written permission. Attribution alone is insufficient. [Focused pull requests are welcome](CONTRIBUTING.md).
+The project software on this branch is open source under the [GNU Affero General Public License v3.0 only](LICENSE). You can use, modify and redistribute it, including commercially, under the license terms. Preserve the [author and VoidHub credits](NOTICE) and clearly mark modifications.
+
+If you distribute a covered build, provide its corresponding source as the AGPL requires. If you modify the program and users interact with your version remotely over a network, offer those users the corresponding source under section 13.
+
+The [trademark policy](TRADEMARKS.md) explains how to identify independent forks. Third-party material and ranking data are outside the software license. The original v0.3.6 ZIP and earlier packages retain their bundled licenses. Use this branch for the AGPL source and build instructions.
+
+[Contributions are welcome](CONTRIBUTING.md). Report a reproducible ranking discrepancy, suggest a test case or submit a focused pull request.

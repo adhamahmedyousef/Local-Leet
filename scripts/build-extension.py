@@ -56,7 +56,8 @@ def main():
                     'contest.js', 'contest.css', 'content.js', 'content.css', 'popup.html', 'popup.css', 'popup.js']
     for name in source_names:
         shutil.copy2(ROOT / 'extension' / name, destination / name)
-    shutil.copy2(ROOT / 'LICENSE', destination / 'LICENSE')
+    for notice in ('LICENSE', 'NOTICE', 'TRADEMARKS.md'):
+        shutil.copy2(ROOT / notice, destination / notice)
     (destination / 'assets').mkdir(exist_ok=True)
     shutil.copy2(ROOT / 'extension/assets/logo.png', destination / 'assets/logo.png')
     (destination / 'icons').mkdir(exist_ok=True)
