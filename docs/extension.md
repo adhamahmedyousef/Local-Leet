@@ -8,7 +8,7 @@ A `*` means the profile's global rank differs from the snapshot. Unknown countri
 The separate sidebar rank is unchanged. English leetcode.com layout is supported; localized
 leetcode.cn layouts have not been verified.
 
-Version 0.2.0 needs `storage`, `alarms`, and access to `adhamahmedyousef.github.io` for verified
+Version 0.3.6 needs `storage`, `alarms`, and access to `adhamahmedyousef.github.io` for verified
 data updates, plus content-script access to LeetCode. It does not read credentials or submissions.
 No usernames are sent to the update server. Future data updates apply without a page reload.
 Code updates still require a new extension version; this does not fetch or execute remote code.

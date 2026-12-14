@@ -5,41 +5,16 @@ import io
 import json
 from pathlib import Path
 import shutil
-import struct
 import tempfile
 import sys
-import zlib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def png_icon(size):
-    # Original bracket/locator mark; no copied LeetCode branding or raster dependencies.
-    rows = []
-    for y in range(size):
-        row = bytearray()
-        for x in range(size):
-            u, v = (x + .5) / size, (y + .5) / size
-            bg = (38, 38, 38, 255)
-            orange = (255, 161, 22, 255)
-            left = abs(u - (.23 + abs(v - .5) * .65)) < .045 and .25 < v < .75
-            right = abs(u - (.77 - abs(v - .5) * .65)) < .045 and .25 < v < .75
-            dot = (u - .5) ** 2 + (v - .5) ** 2 < .065 ** 2
-            rounded = ((u < .15 and v < .15 and (u-.15)**2 + (v-.15)**2 > .15**2)
-                       or (u > .85 and v < .15 and (u-.85)**2 + (v-.15)**2 > .15**2)
-                       or (u < .15 and v > .85 and (u-.15)**2 + (v-.85)**2 > .15**2)
-                       or (u > .85 and v > .85 and (u-.85)**2 + (v-.85)**2 > .15**2))
-            row.extend((0, 0, 0, 0) if rounded else orange if left or right or dot else bg)
-        rows.append(b'\x00' + row)
-
-    def chunk(kind, data):
-        return struct.pack('!I', len(data)) + kind + data + struct.pack('!I', zlib.crc32(kind + data))
-    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('!2I5B', size, size, 8, 6, 0, 0, 0))
-            + chunk(b'IDAT', zlib.compress(b''.join(rows), 9)) + chunk(b'IEND', b''))
-
-
 def main():
+    sys.path.insert(0, str(ROOT))
+    from localleet.leaders import country_tables
     release = None
     if '--from-pages' in sys.argv:
         sys.path.insert(0, str(ROOT))
@@ -78,7 +53,7 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     # Copy only known extension sources; never raw pages, tokens, node_modules, or Git internals.
     source_names = ['manifest.json', 'background.js', 'rank-store.js', 'data-validation.js', 'update-manager.js', 'profile-core.js', 'streak.js', 'streak.css', 'streak-service.js',
-                    'content.js', 'content.css', 'popup.html', 'popup.css', 'popup.js']
+                    'contest.js', 'contest.css', 'content.js', 'content.css', 'popup.html', 'popup.css', 'popup.js']
     for name in source_names:
         shutil.copy2(ROOT / 'extension' / name, destination / name)
     shutil.copy2(ROOT / 'LICENSE', destination / 'LICENSE')
@@ -86,7 +61,7 @@ def main():
     shutil.copy2(ROOT / 'extension/assets/logo.png', destination / 'assets/logo.png')
     (destination / 'icons').mkdir(exist_ok=True)
     for size in (16, 32, 48, 128):
-        (destination / 'icons' / f'{size}.png').write_bytes(png_icon(size))
+        shutil.copy2(ROOT / 'extension/icons' / f'{size}.png', destination / 'icons' / f'{size}.png')
     data_dir = destination / 'data'
     data_dir.mkdir(exist_ok=True)
     descriptors = {}
@@ -132,6 +107,9 @@ def main():
         'indexedUsers': accounts, 'unknownCountryRows': manifest['unknownCountryUsers'],
         'countries': manifest['countries'], 'shards': descriptors,
     }
+    meta['leaders'], meta['countryTables'] = country_tables(data_dir, descriptors)
+    if len(json.dumps(meta, separators=(',', ':')).encode()) + 1 > 200_000:
+        raise ValueError('Snapshot metadata exceeds client limit')
     (data_dir / 'metadata.json').write_text(json.dumps(meta, separators=(',', ':')) + '\n', encoding='utf-8')
     archive_path = destination.parent / f'{destination.name}.zip'
     with zipfile.ZipFile(archive_path, 'w', compression=zipfile.ZIP_DEFLATED) as archive:

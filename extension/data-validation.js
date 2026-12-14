@@ -45,6 +45,23 @@ export function validateMetadata(meta, remote = false) {
     entries += descriptor.entries;
   }
   if (entries !== meta.indexedUsers) throw new Error('Indexed profile count mismatch.');
+  if (meta.leaders !== undefined) {
+    if (!meta.leaders || typeof meta.leaders !== 'object' || Array.isArray(meta.leaders))
+      throw new Error('Invalid leaderboard.');
+    for (const [country, rows] of Object.entries(meta.leaders)) {
+      if (!Object.hasOwn(meta.countries, country) || !Array.isArray(rows) || rows.length > 10)
+        throw new Error('Invalid country leaderboard.');
+      let previous = 0;
+      for (const row of rows) {
+        if (!Array.isArray(row) || row.length !== 3) throw new Error('Invalid leader row.');
+        const [rank, key, rating] = row;
+        if (!Number.isInteger(rank) || rank <= previous || rank > Math.min(10, meta.countries[country])
+          || typeof key !== 'string' || !/^(US:|CN-SLUG:)[^\s/\\\x00-\x1f]{1,100}$/u.test(key)
+          || !Number.isSafeInteger(rating)) throw new Error('Invalid leader.');
+        previous = rank;
+      }
+    }
+  }
   return meta;
 }
 

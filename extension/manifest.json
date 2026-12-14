@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Local-Leet++",
-  "version": "0.2.8",
-  "description": "Country contest ranks beside LeetCode's Global Ranking. Automatic data updates. Built By VoidHub.",
+  "name": "Local-Leet++: Country Ranking for LeetCode",
+  "short_name": "Local-Leet++",
+  "version": "0.3.6",
+  "description": "See country contest ranks and compare all-time streaks on LeetCode profiles with local and global streak leaderboards.",
   "homepage_url": "https://voidhub.co",
   "permissions": ["storage", "alarms"],
   "host_permissions": ["https://adhamahmedyousef.github.io/*"],
@@ -13,7 +14,12 @@
     "js": ["profile-core.js", "content.js", "streak.js"],
     "css": ["content.css", "streak.css"],
     "run_at": "document_idle"
+  }, {
+    "matches": ["https://leetcode.com/*", "https://www.leetcode.com/*"],
+    "js": ["contest.js"],
+    "css": ["contest.css"],
+    "run_at": "document_idle"
   }],
-  "action": { "default_title": "Local-Leet++", "default_popup": "popup.html" },
+  "action": { "default_title": "Local-Leet++: Country Ranking for LeetCode", "default_popup": "popup.html" },
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
 }

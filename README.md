@@ -69,7 +69,7 @@ Rankings reflect a saved snapshot and can lag behind live profiles. A missing co
 
 ## Development
 
-Install the [Chrome Web Store build](https://chromewebstore.google.com/detail/mcdcamcciennnopnoelppbipmbolkame) for the features pictured above. As of December 14, the store lists **0.3.6** and the extension manifest on this branch lists **0.2.8**.
+The [Chrome Web Store build](https://chromewebstore.google.com/detail/mcdcamcciennnopnoelppbipmbolkame) and [GitHub release v0.3.6](https://github.com/adhamahmedyousef/Local-Leet/releases/tag/v0.3.6) contain the same extension code. For manual installation, download the release ZIP and follow the [setup guide](docs/extension.md).
 
 ```sh
 npm ci
