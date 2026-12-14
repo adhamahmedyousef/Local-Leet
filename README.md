@@ -38,14 +38,18 @@ A streak measures consistency across days. Click **Local** or **Global** beside 
 
 ## Community impact
 
-**Two feature announcements reached the LeetCode Discuss top five at the same time.** The maintainer reported that the country ranking post held first place for several days. On December 14, 2026, it was still second, five days after publication.
+**Five days in the top two on LeetCode Discuss.** I tracked the country rankings announcement at **#1 for two days**, then **#2 for three consecutive days** after LeetCode’s official [2026 Rewind](https://leetcode.com/discuss/post/8641764/2026-rewind-commit-your-year-build-your-opgnw/) took first place.
+
+On December 14, 2026, **both Local-Leet++ posts were in the top five at once**. Country rankings held #2 and max streak rankings reached #5.
+
+![LeetCode Discuss Trending on December 14, 2026, showing Rewind at #1, country rankings at #2 and max streak rankings at #5](docs/images/trending-2026-12-14.jpg)
 
 | LeetCode Discuss | Published | Trending on Dec 14 | Views | Comments |
 | --- | --- | ---: | ---: | ---: |
 | [Country rankings](https://leetcode.com/discuss/post/8640023/introducing-local-leet-see-your-leetcode-yhef/) | Dec 9 | #2 | 1,562 | 13 |
 | [Max streak rankings](https://leetcode.com/discuss/post/8643941/introducing-max-streak-rankings-on-leetc-rk2n/) | Dec 12 | #5 | 389 | 3 |
 
-The posts received **1,951 combined views**. The Chrome Web Store listed **77 users** and a **5.0 average from 3 ratings** on December 14. Views count visits to the posts, so one person can contribute more than once.
+The December 14 post screenshots below show **1,951 combined views** at capture time. The Chrome Web Store listed **77 users** and a **5.0 average from 3 ratings** on December 14. Views count visits to the posts, so one person can contribute more than once.
 
 <details>
 <summary>See the two Discuss posts and Chrome Web Store figures</summary>
