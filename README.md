@@ -1,26 +1,75 @@
 # Local-Leet++
 
-Your country contest rank beside LeetCode's Global Ranking.
+See where you rank in your country on LeetCode, then compare your longest streak with other contestants locally and worldwide.
 
-Built By [VoidHub](https://voidhub.co).
+**[Add to Chrome](https://chromewebstore.google.com/detail/mcdcamcciennnopnoelppbipmbolkame)** · [Community impact](#community-impact) · [How it works](#how-it-works) · [Privacy](PRIVACY.md)
 
-## Install
+Built by [VoidHub](https://voidhub.co). Independent of LeetCode.
 
-1. Download and extract the ZIP from [Releases](https://github.com/adhamahmedyousef/Local-Leet/releases/latest).
-2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the extracted folder.
-3. Open a LeetCode profile. Click **Local Rank** for its country and snapshot date.
+## Country contest rankings
 
-For code updates, replace the contents of the loaded folder and click **Reload** once in Chrome.
-Future **data** updates need no reload or reinstall.
+A global rank of **98,402** can mean **206th out of 1,462** ranked accounts in Egypt. Open your profile or another contestant’s to see both numbers side by side.
 
-## Updates
+![LeetCode contest profile showing global rank 98,402 and local rank 206 in Egypt](docs/images/01-Country-Rank-Profile.png)
 
-Ranking data refreshes **daily** through GitHub Actions and Pages. Chrome checks hourly
-and updates open profiles automatically. Cached data and a bundled snapshot work offline.
-Countries must be declared by users; unknown countries display `—`. Ranks describe dated data,
-not guaranteed live standings. [Data details](docs/data.md).
+On **Contests**, choose **Local Ranking** to explore a country. When available, the board starts with your declared country. Switch countries or select **Show more** to compare ratings and open profiles.
+
+<details>
+<summary>View the country leaderboard</summary>
+
+![Country selector and local standings on the Contests page](docs/images/02-Country-Leaderboard.png)
+
+</details>
+
+## All-time max streak rankings
+
+A streak measures consistency across days. Click **Local** or **Global** beside **All-time max streak** to jump straight to the profile’s position. Search by username to see how other contestants compare.
+
+![A 656-day maximum streak ranked fifth locally and 1,532nd globally](docs/images/03-Max-Streak-Profile.png)
+
+<details>
+<summary>View the searchable streak leaderboard</summary>
+
+![Max streak standings with username search and the selected profile highlighted](docs/images/04-Max-Streak-Leaderboard.png)
+
+</details>
+
+## Community impact
+
+**Two feature announcements reached the LeetCode Discuss top five at the same time.** The maintainer reported that the country ranking post held first place for several days. On December 14, 2026, it was still second, five days after publication.
+
+| LeetCode Discuss | Published | Trending on Dec 14 | Views | Comments |
+| --- | --- | ---: | ---: | ---: |
+| [Country rankings](https://leetcode.com/discuss/post/8640023/introducing-local-leet-see-your-leetcode-yhef/) | Dec 9 | #2 | 1,562 | 13 |
+| [Max streak rankings](https://leetcode.com/discuss/post/8643941/introducing-max-streak-rankings-on-leetc-rk2n/) | Dec 12 | #5 | 389 | 3 |
+
+The posts received **1,951 combined views**. The Chrome Web Store listed **77 users** and a **5.0 average from 3 ratings** on December 14. Views count visits to the posts, so one person can contribute more than once.
+
+<details>
+<summary>See the two Discuss posts and Chrome Web Store figures</summary>
+
+![Country ranking announcement with 1,562 views and second place in Trending](docs/images/country-discussion.png)
+
+![Streak ranking announcement with 389 views and fifth place in Trending](docs/images/streak-discussion.png)
+
+![Chrome Web Store showing 77 users and a 5.0 average from three ratings](docs/images/chrome-store.png)
+
+</details>
+
+## How it works
+
+The [December 13, 2026 snapshot](https://adhamahmedyousef.github.io/Local-Leet/snapshots/0b9f1c59ed19d95b45ff46760a646869d59684c00b4852013a8749778f767aab/metadata.json) indexed **895,238 contestants** and covered **218 country and region codes**. **875,846 accounts** had streak data. These figures describe ranking coverage, separate from extension usage.
+
+1. **Compute country ranks once.** LeetCode supplies the global order. A single pass increments a counter for each declared country and records each contestant’s rank in **O(n)** time.
+2. **Load a small part of the index.** A username hash selects one of 256 compressed files. After downloading, decompressing and parsing that file, a profile lookup takes **O(1) on average**.
+3. **Keep streak coverage explicit.** Only accounts with available streak data enter the streak tables. Local standings also require a declared country. This explains why the two leaderboards can show different totals.
+4. **Refresh daily.** [GitHub Actions](https://github.com/adhamahmedyousef/Local-Leet/actions/workflows/refresh.yml) validates snapshots before publishing to GitHub Pages. Chrome checks hourly for new data. No reinstall is needed.
+
+Rankings reflect a saved snapshot and can lag behind live profiles. A missing country displays as **—**. [Data collection and validation](docs/data.md)
 
 ## Development
+
+Install the [Chrome Web Store build](https://chromewebstore.google.com/detail/mcdcamcciennnopnoelppbipmbolkame) for the features pictured above. As of December 14, the store lists **0.3.6** and the extension manifest on this branch lists **0.2.8**.
 
 ```sh
 npm ci
@@ -30,14 +79,8 @@ python scripts/build-extension.py --from-release
 python scripts/verify-extension.py
 ```
 
-Source, tests and workflows only; datasets and builds stay out of Git. [Setup](docs/extension.md).
+[Setup guide](docs/extension.md) · [GitHub releases](https://github.com/adhamahmedyousef/Local-Leet/releases) · [Report a bug](https://github.com/adhamahmedyousef/Local-Leet/issues)
 
-## License
+## License and contributions
 
-Source-available, not an unrestricted open-source license. Rights are reserved to VoidHub.
-Reuse or redistribution requires written permission; attribution alone is insufficient.
-Pull requests are welcome. Read [LICENSE](LICENSE) and [CONTRIBUTING](CONTRIBUTING.md).
-
-## Privacy
-
-[Privacy policy](PRIVACY.md). Store submission materials are in [store-preparation](store-preparation/listing-draft.md).
+Local-Leet++ is source-available under the [VoidHub Source-Available License](LICENSE). Reuse and redistribution require written permission. Attribution alone is insufficient. [Focused pull requests are welcome](CONTRIBUTING.md).
