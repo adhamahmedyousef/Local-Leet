@@ -42,7 +42,9 @@ A streak measures consistency across days. Click **Local** or **Global** beside 
 
 On December 14, 2026, **both Local-Leet++ posts were in the top five at once**. Country rankings held #2 and max streak rankings reached #5.
 
-![LeetCode Discuss Trending on December 14, 2026, showing Rewind at #1, country rankings at #2 and max streak rankings at #5](docs/images/trending-2026-12-14.jpg)
+![Country Rankings placed first for two days and second for three days. On December 14, Local-Leet++ held spots 2 and 5.](docs/images/trending-five-days.png)
+
+[View the original December 14 Trending screenshot](docs/images/trending-2026-12-14.jpg)
 
 | LeetCode Discuss | Published | Trending on Dec 14 | Views | Comments |
 | --- | --- | ---: | ---: | ---: |
